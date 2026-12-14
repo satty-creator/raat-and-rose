@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metrics — Raat &amp; Rose</title>
+<link rel="stylesheet" href="/css/site.css">
+<style>
+  body { background: #FBF6EF; }
+  .m-wrap { max-width: 1000px; margin: 0 auto; padding: 48px 24px 80px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+  .card { background: #fff; border: 1px solid rgba(59,42,51,0.12); border-radius: 20px; padding: 24px; }
+  .card .label { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #6B5560; }
+  .card .value { font-family: "Fraunces", serif; font-size: 48px; line-height: 1.1; margin-top: 8px; }
+  .panel { background: #fff; border: 1px solid rgba(59,42,51,0.12); border-radius: 20px; padding: 24px; margin-top: 24px; }
+  .panel h2 { margin: 0 0 16px; font-size: 24px; }
+  .bars { display: flex; align-items: flex-end; gap: 6px; height: 160px; }
+  .bar { flex: 1 1 0; background: #3B2A33; border-radius: 6px 6px 0 0; min-height: 2px; position: relative; }
+  .bar span { position: absolute; bottom: -22px; left: 0; right: 0; text-align: center; font-size: 10px; color: #6B5560; }
+  .row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(59,42,51,0.08); font-size: 15px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(59,42,51,0.08); }
+  th { color: #6B5560; font-weight: 500; }
+  .muted { color: #6B5560; }
+  .topbar { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="m-wrap">
+  <div class="topbar">
+    <div>
+      <p class="kicker" style="margin:0 0 6px; font-size:12px; letter-spacing:0.3em; color:#6B5560">RAAT &amp; ROSE</p>
+      <h1 style="margin:0; font-size:44px">Store metrics</h1>
+    </div>
+    <div class="muted" style="font-size:14px"><a href="/">← Back to store</a> · refreshes every 10s</div>
+  </div>
+
+  <div class="cards" style="margin-top:32px">
+    <div class="card"><div class="label">Pageviews</div><div class="value" id="m-views">—</div></div>
+    <div class="card"><div class="label">Unique visitors</div><div class="value" id="m-visitors">—</div></div>
+    <div class="card"><div class="label">Add to basket</div><div class="value" id="m-basket">—</div></div>
+    <div class="card"><div class="label">Subscribers</div><div class="value" id="m-subs">—</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>Pageviews, last 14 days</h2>
+    <div class="bars" id="m-bars" style="margin-bottom:28px"></div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:24px; margin-top:24px">
+    <div class="panel" style="margin-top:0">
+      <h2>Views by page</h2>
+      <div id="m-pages"></div>
+    </div>
+    <div class="panel" style="margin-top:0">
+      <h2>Events</h2>
+      <div id="m-events"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Recent activity</h2>
+    <table><thead><tr><th>When</th><th>Event</th><th>Page</th><th>Detail</th></tr></thead><tbody id="m-recent"></tbody></table>
+  </div>
+</div>
+
+<script>
+async function load() {
+  let d;
+  try { d = await (await fetch("/api/metrics")).json(); } catch { return; }
+  const set = (id, v) => document.getElementById(id).textContent = v;
+  set("m-views", d.totals.pageviews);
+  set("m-visitors", d.totals.uniqueVisitors);
+  set("m-basket", d.totals.addToBasket);
+  set("m-subs", d.totals.subscribers);
+
+  const max = Math.max(1, ...d.pageviewsByDay.map((x) => x.views));
+  document.getElementById("m-bars").innerHTML = d.pageviewsByDay.map((x) => {
+    const h = Math.round((x.views / max) * 100);
+    const day = x.day.slice(8) + "/" + x.day.slice(5, 7);
+    return '<div class="bar" title="' + x.day + ': ' + x.views + ' views" style="height:' + h + '%"><span>' + day + "</span></div>";
+  }).join("");
+
+  const list = (obj) => Object.entries(obj).sort((a, b) => b[1] - a[1])
+    .map(([k, v]) => '<div class="row"><span>' + k + "</span><strong>" + v + "</strong></div>").join("") || '<p class="muted">No data yet.</p>';
+  document.getElementById("m-pages").innerHTML = list(d.pageviewsByPage);
+  document.getElementById("m-events").innerHTML = list(d.eventsByType);
+
+  document.getElementById("m-recent").innerHTML = d.recent.map((e) => {
+    const t = new Date(e.ts).toLocaleString("en-GB");
+    const detail = e.meta ? Object.entries(e.meta).map(([k, v]) => k + ": " + v).join(", ") : "";
+    return "<tr><td>" + t + "</td><td>" + e.type + "</td><td>" + (e.page || "") + "</td><td class='muted'>" + detail + "</td></tr>";
+  }).join("") || '<tr><td colspan="4" class="muted">No activity yet. Browse the store, then come back.</td></tr>';
+}
+load();
+setInterval(load, 10000);
+</script>
+</body>
+</html>

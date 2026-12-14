@@ -1,0 +1,73 @@
+/* Raat & Rose — shared styles. Design faithful to the reference canvas. */
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..500;1,9..144,300..500&family=DM+Sans:wght@400;500&family=Noto+Serif+Devanagari:wght@300&display=swap");
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "DM Sans", system-ui, sans-serif;
+  color: #3B2A33;
+}
+a { color: inherit; }
+a:hover { opacity: 0.75; }
+img { max-width: 100%; display: block; }
+
+h1, h2, h3 { font-family: "Fraunces", serif; font-weight: 300; }
+
+.wrap { max-width: 1120px; margin: 0 auto; }
+.serif { font-family: "Fraunces", serif; }
+.hi { font-family: "Noto Serif Devanagari", serif; font-weight: 300; }
+
+/* announcement bar */
+.announce {
+  background: #3B2A33; color: #F6E6D6; text-align: center;
+  font-size: 13px; letter-spacing: 0.08em; padding: 10px 16px;
+}
+
+/* floating nav */
+.site-header { padding: 20px 24px 0; display: flex; justify-content: center; }
+.nav {
+  width: 100%; max-width: 1120px; box-sizing: border-box;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 6px 8px 6px 28px; border-radius: 999px;
+  background: rgba(255, 250, 245, 0.55); backdrop-filter: blur(12px);
+  border: 1px solid rgba(59, 42, 51, 0.14); font-size: 15px;
+}
+.nav a { text-decoration: none; }
+.nav-left, .nav-right { display: flex; flex: 1 1 0; align-items: center; }
+.nav-left { gap: 28px; }
+.nav-right { gap: 20px; justify-content: flex-end; }
+.nav-link { padding: 12px 0; }
+.brand { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.brand-mark { font-family: "Fraunces", serif; font-style: italic; font-size: 30px; }
+.brand-sub { font-size: 10px; letter-spacing: 0.3em; margin-top: 4px; }
+.basket {
+  width: 44px; height: 44px; border-radius: 50%; background: #3B2A33; color: #F6E6D6;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* buttons */
+.btn {
+  display: inline-block; text-decoration: none; cursor: pointer; font: inherit;
+  padding: 17px 30px; border-radius: 999px; font-size: 15px; letter-spacing: 0.04em; border: 0;
+}
+.btn-dark { background: #3B2A33; color: #F6E6D6; }
+.btn-outline { border: 1px solid #3B2A33; background: transparent; color: inherit; padding: 16px 30px; }
+
+/* picture slots — placeholder tiles where photography would go */
+.pic {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 24px; color: #5A4450; font-size: 13px; background: #DDBFB5;
+}
+.arch { border-radius: 999px 999px 0 0; }
+/* photo tiles: free-licensed stock (Pexels) layered over the placeholder tint */
+.pic.photo { background-size: cover; background-position: center; color: transparent; overflow: hidden; }
+
+footer.site-footer { background: #FBF6EF; }
+
+@keyframes breathe { 0%,100% { opacity: .25 } 50% { opacity: .6 } }
+@keyframes twinkle { 0%,100% { opacity: .25 } 50% { opacity: .9 } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* toast for form feedback */
+.note-ok { color: #3B2A33; font-size: 15px; }
+.note-err { color: #8a2d2d; font-size: 14px; }
